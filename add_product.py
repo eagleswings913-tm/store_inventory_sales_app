@@ -6,7 +6,7 @@ from PySide6.QtWidgets import QWidget, QVBoxLayout, QComboBox, QLabel, QInputDia
 import dropdown_menus
 from window_functions import set_title_bar_color,center_on_cursor_screen
 
-class MyWindow(QMainWindow):
+class AddProductView(QMainWindow):
     form_submitted = Signal(dict)
     request_close = Signal()
     def __init__(self):
@@ -483,6 +483,8 @@ class MyWindow(QMainWindow):
                 print("Close product form!")
                 self.request_close.emit()
         else:
+            self.raise_()
+            self.activateWindow()
             print("correct product")
 
     def handle_reset(self):

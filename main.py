@@ -8,9 +8,9 @@ import sys
 
 from time_helps import DigitalClock
 from window_functions import set_title_bar_color, center_on_cursor_screen
-from button_click_functions import edit_product, view_product, add_inventory, edit_inventory, view_inventory, add_sale, edit_sale, view_sale, reports
+from button_click_functions import view_product, add_inventory, edit_inventory, view_inventory, add_sale, edit_sale, view_sale, reports
 
-from add_product import MyWindow
+from add_product import AddProductView
 from products import Product
 
 # def handle_focus_change(qwindow):
@@ -39,6 +39,7 @@ class MainWindow(QWidget):
         self.setStyleSheet("background-color: white")
         self._first_show = True
         self.secondary_window = None
+        self.window_types = {"add": [AddProductView,self.process_add_product],}
         self.init_ui()
 
     def showEvent(self, event):
@@ -146,15 +147,15 @@ class MainWindow(QWidget):
         product_add_btn.setFont(QFont("Arial", 16, QFont.Weight.Bold))
         product_add_btn.setStyleSheet("color: #7095DC;")
         product_add_btn.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
-        product_add_btn.clicked.connect(self.open_window)
+        product_add_btn.clicked.connect(self.add_product)
         product_grid.addWidget(product_add_btn, 1, 0)
         product_grid.setRowStretch(1, 1)
 
-        product_edit_btn = QPushButton("Edit Product")
+        product_edit_btn = QPushButton("Update Product")
         product_edit_btn.setFont(QFont("Arial", 16, QFont.Weight.Bold))
         product_edit_btn.setStyleSheet("color: #7095DC;")
         product_edit_btn.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
-        product_edit_btn.clicked.connect(edit_product)
+        product_edit_btn.clicked.connect(self.update_product)
         product_grid.addWidget(product_edit_btn, 2, 0)
         product_grid.setRowStretch(2, 1)
 
@@ -272,9 +273,12 @@ class MainWindow(QWidget):
 
         grid_layout.addWidget(reports_container, 1, 2)
 
-    def open_window(self):
-        self.secondary_window = MyWindow()
-        self.secondary_window.form_submitted.connect(self.process_form_data)
+    def open_window(self,window_function:str):
+        target = self.window_types.get(window_function)
+        action_view = target[0]
+        action_process = target[1]
+        self.secondary_window = action_view()
+        self.secondary_window.form_submitted.connect(action_process)
         self.secondary_window.request_close.connect(self.close_window)
         self.secondary_window.show()
 
@@ -282,16 +286,21 @@ class MainWindow(QWidget):
         if self.secondary_window is not None:
             self.secondary_window.close()
 
-    def process_form_data(self, data):
-        Product.init_db()
-        print("Process form data")
-        print(data)
+    def add_product(self):
+        self.open_window("add")
+
+    def update_product(self):
+        print("Update product...")
+
+    def process_add_product(self, data):
         # check if product already exists in the database table
-        # if not, create object from class Product and save to database
         result = Product.search_product(data["barcode"])
         if len(result) == 0:
+            # if not, create object from class Product and save to database
+            Product.init_db()
             new_product = Product(data)
             new_product.save()
+            # save to barcode reference excel workbook
             self.secondary_window.continue_add(True)
         else:
             # else show message and return to product form window
