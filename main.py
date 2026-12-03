@@ -8,7 +8,6 @@ import sys
 
 from time_helps import DigitalClock
 from window_functions import set_title_bar_color, center_on_cursor_screen
-from button_click_functions import view_product, add_inventory, edit_inventory, view_inventory, add_sale, edit_sale, view_sale, reports
 
 from add_product import AddProductView
 from products import Product
@@ -163,7 +162,7 @@ class MainWindow(QWidget):
         product_view_btn.setFont(QFont("Arial", 16, QFont.Weight.Bold))
         product_view_btn.setStyleSheet("color: #7095DC;")
         product_view_btn.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
-        product_view_btn.clicked.connect(view_product)
+        product_view_btn.clicked.connect(self.view_product)
         product_grid.addWidget(product_view_btn, 3, 0)
         product_grid.setRowStretch(3, 1)
 
@@ -187,7 +186,7 @@ class MainWindow(QWidget):
         inventory_add_btn.setFont(QFont("Arial", 16, QFont.Weight.Bold))
         inventory_add_btn.setStyleSheet("color: #7095DC;")
         inventory_add_btn.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
-        inventory_add_btn.clicked.connect(add_inventory)
+        inventory_add_btn.clicked.connect(self.add_inventory)
         inventory_grid.addWidget(inventory_add_btn, 1, 0)
         inventory_grid.setRowStretch(1, 1)
 
@@ -195,7 +194,7 @@ class MainWindow(QWidget):
         inventory_edit_btn.setFont(QFont("Arial", 16, QFont.Weight.Bold))
         inventory_edit_btn.setStyleSheet("color: #7095DC;")
         inventory_edit_btn.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
-        inventory_edit_btn.clicked.connect(edit_inventory)
+        inventory_edit_btn.clicked.connect(self.edit_inventory)
         inventory_grid.addWidget(inventory_edit_btn, 2, 0)
         inventory_grid.setRowStretch(2, 1)
 
@@ -203,7 +202,7 @@ class MainWindow(QWidget):
         inventory_view_btn.setFont(QFont("Arial", 16, QFont.Weight.Bold))
         inventory_view_btn.setStyleSheet("color: #7095DC;")
         inventory_view_btn.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
-        inventory_view_btn.clicked.connect(view_inventory)
+        inventory_view_btn.clicked.connect(self.view_inventory)
         inventory_grid.addWidget(inventory_view_btn, 3, 0)
         inventory_grid.setRowStretch(3, 1)
 
@@ -227,7 +226,7 @@ class MainWindow(QWidget):
         sales_add_btn.setFont(QFont("Arial", 16, QFont.Weight.Bold))
         sales_add_btn.setStyleSheet("color: #7095DC;")
         sales_add_btn.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
-        sales_add_btn.clicked.connect(add_sale)
+        sales_add_btn.clicked.connect(self.add_sale)
         sales_grid.addWidget(sales_add_btn, 1, 0)
         sales_grid.setRowStretch(1, 1)
 
@@ -235,7 +234,7 @@ class MainWindow(QWidget):
         sales_edit_btn.setFont(QFont("Arial", 16, QFont.Weight.Bold))
         sales_edit_btn.setStyleSheet("color: #7095DC;")
         sales_edit_btn.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
-        sales_edit_btn.clicked.connect(edit_sale)
+        sales_edit_btn.clicked.connect(self.edit_sale)
         sales_grid.addWidget(sales_edit_btn, 2, 0)
         sales_grid.setRowStretch(2, 1)
 
@@ -243,7 +242,7 @@ class MainWindow(QWidget):
         sales_view_btn.setFont(QFont("Arial", 16, QFont.Weight.Bold))
         sales_view_btn.setStyleSheet("color: #7095DC;")
         sales_view_btn.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
-        sales_view_btn.clicked.connect(view_sale)
+        sales_view_btn.clicked.connect(self.view_sale)
         sales_grid.addWidget(sales_view_btn, 3, 0)
         sales_grid.setRowStretch(3, 1)
 
@@ -267,7 +266,7 @@ class MainWindow(QWidget):
         reports_view_btn.setFont(QFont("Arial", 16, QFont.Weight.Bold))
         reports_view_btn.setStyleSheet("color: #7095DC;")
         reports_view_btn.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
-        reports_view_btn.clicked.connect(reports)
+        reports_view_btn.clicked.connect(self.reports)
         reports_grid.addWidget(reports_view_btn, 1, 0)
         reports_grid.setRowStretch(1, 1)
 
@@ -291,6 +290,39 @@ class MainWindow(QWidget):
 
     def update_product(self):
         print("Update product...")
+
+    def view_product(self):
+        print("View product...")
+
+    def delete_product(self):
+        print("Delete product...")
+
+    def add_inventory(self):
+        print("Add inventory...")
+
+    def edit_inventory(self):
+        print("Edit inventory...")
+
+    def view_inventory(self):
+        print("View inventory...")
+
+    def delete_inventory(self):
+        print("Delete inventory...")
+
+    def add_sale(self):
+        print("Add sale...")
+
+    def edit_sale(self):
+        print("Edit sale...")
+
+    def view_sale(self):
+        print("View sale...")
+
+    def delete_sale(self):
+        print("Delete sale...")
+
+    def reports(self):
+        print("View Reports")
 
     def process_add_product(self, data):
         # check if product already exists in the database table
