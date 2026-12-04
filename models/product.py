@@ -1,6 +1,15 @@
 import sqlite3
+from pathlib import Path
+
 
 class Product:
+    BASE_DIR = Path(__file__).resolve().parent
+    BASE_DIR = BASE_DIR.parent
+    DATA_DIR = BASE_DIR / "data"
+    DB_PATH = DATA_DIR / "aplacetoweave.db"
+    # print(BASE_DIR)
+    # print(DATA_DIR)
+    # print(DB_PATH)
     def __init__(self,product_fields):
         self.id = ""
         self.barcode = product_fields.get("barcode")
@@ -38,7 +47,7 @@ class Product:
     @classmethod
     def init_db(cls, db_path: str = "aplacetoweave.db"):
         """Create the products table if it doesn't exist."""
-        with sqlite3.connect(db_path) as conn:
+        with sqlite3.connect(cls.DB_PATH) as conn:
             conn.execute(
                 """
                 CREATE TABLE IF NOT EXISTS products (
@@ -68,7 +77,7 @@ class Product:
 
     def save(self, db_path: str = "aplacetoweave.db"):
         """Write (Insert or Update) the product to the database."""
-        with sqlite3.connect(db_path) as conn:
+        with sqlite3.connect(self.DB_PATH) as conn:
             cursor = conn.cursor()
             cursor.execute(
                     "INSERT INTO products (barcode,brand_name,category,color,color_num,discount,fiber_type,item_num,product_id,product_name,sold_by,taxable,type,unit,weight_per_unit,yarn_line,yarn_size,discontinued,in_inventory) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
@@ -78,7 +87,7 @@ class Product:
             conn.commit()
 
     def update(self,db_path: str = "aplacetoweave.db"):
-        with sqlite3.connect(db_path) as conn:
+        with sqlite3.connect(self.DB_PATH) as conn:
             cursor = conn.cursor()
             cursor.execute(
                     "UPDATE products SET barcode=?,brand_name=?,category=?,color=?,color_num=?,discount=?,fiber_type=?,item_num=?,product_id=?,product_name=?,sold_by=?,taxable=?,type=?,unit=?,weight_per_unit=?,yarn_line=?,yarn_size=?,discontinued=?,in_inventory=? WHERE id=?",
@@ -88,7 +97,7 @@ class Product:
 
     @classmethod
     def search_product(cls, barcode, db_path: str = "aplacetoweave.db"):
-        with sqlite3.connect(db_path) as conn:
+        with sqlite3.connect(cls.DB_PATH) as conn:
             cursor = conn.cursor()
             query = "SELECT id, product_id FROM products WHERE barcode LIKE ?"
             cursor.execute(query, (f"%{barcode}%",))
@@ -98,7 +107,7 @@ class Product:
     @classmethod
     def get_by_id(cls, product_id: int, db_path: str = "aplacetoweave.db"):
         """Read a single product by ID."""
-        with sqlite3.connect(db_path) as conn:
+        with sqlite3.connect(cls.DB_PATH) as conn:
             cursor = conn.cursor()
             cursor.execute("SELECT id,barcode,brand_name,category,color,color_num,discount,fiber_type,item_num,product_id,product_name,sold_by,taxable,type,unit,weight_per_unit,yarn_line,yarn_size,discontinued,in_inventory FROM products WHERE id = ?", (product_id,))
             row = cursor.fetchone()
@@ -109,7 +118,7 @@ class Product:
     @classmethod
     def get_all(cls, db_path: str = "aplacetoweave.db"):
         """Read all products from the database."""
-        with sqlite3.connect(db_path) as conn:
+        with sqlite3.connect(cls.DB_PATH) as conn:
             cursor = conn.cursor()
             cursor.execute("SELECT id,barcode,brand_name,category,color,color_num,discount,fiber_type,item_num,product_id,product_name,sold_by,taxable,type,unit,weight_per_unit,yarn_line,yarn_size,discontinued,in_inventory FROM products")
             rows = cursor.fetchall()
@@ -119,7 +128,7 @@ class Product:
     def delete(product_id, db_path: str = "aplacetoweve.db"):
         """Delete the product from the database."""
         if id is not None:
-            with sqlite3.connect(db_path) as conn:
+            with sqlite3.connect(Product.DB_PATH) as conn:
                 conn.execute("DELETE FROM products WHERE id = ?", (product_id,))
                 conn.commit()
             return True

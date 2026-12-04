@@ -3,8 +3,8 @@ from PySide6.QtGui import QFont
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QComboBox, QLabel, QInputDialog, QMessageBox, \
     QLineEdit, QPushButton, QFormLayout, QMainWindow, QHBoxLayout
 
-import dropdown_menus
-from window_functions import set_title_bar_color,center_on_cursor_screen
+from utilities import dropdown_menus
+from utilities.window_functions import set_title_bar_color,center_on_cursor_screen
 
 class AddProductView(QMainWindow):
     form_submitted = Signal(dict)
@@ -507,6 +507,7 @@ class AddProductView(QMainWindow):
                         target_widget = getattr(self, widget_name)
                         self.form_layout.setRowVisible(target_widget, False)
                         getattr(self, widget_name).setVisible(False)
+        self.message_label.setVisible(False)
         self.reset = False
         QTimer.singleShot(0, self.adjustSize)
         QMessageBox.information(self, "Reset", f"Reset the form")
