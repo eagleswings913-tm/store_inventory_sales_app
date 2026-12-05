@@ -3,6 +3,7 @@ from PySide6.QtWidgets import QMessageBox
 
 from models.product import Product
 from views.add_product_view import AddProductView
+from views.product_views import information_message_box
 
 # window_types = {"add": [AddProductView, process_add_product],
 #                      "view": [ViewProduct, process_view_product], }
@@ -74,7 +75,6 @@ def process_add_product(data):
     result = Product.search_product(data["barcode"])
     if len(result) == 0:
         # if not, create object from class Product and save to database
-        # Product.init_db()
         new_product = Product(data)
         new_product.save()
         # save to barcode reference excel workbook
@@ -82,15 +82,9 @@ def process_add_product(data):
     else:
         # else show message and return to product form window
         duplicate_product = result[0][1]
-        button = QMessageBox.information(
-            "Error",
-            f"Product '{duplicate_product}' with barcode {data["barcode"]} already exists",
-            buttons=QMessageBox.StandardButton.Ok,
-            defaultButton=QMessageBox.StandardButton.Ok,
-        )
-
-        if button == QMessageBox.StandardButton.Ok:
-            print("User acknowledged the message")
+        message_type = "Error"
+        message_title = f"Product '{duplicate_product}' with barcode {data["barcode"]} already exists"
+        information_message_box(message_type, message_title)
         secondary_window.continue_add(False)
 
 def process_view_product():

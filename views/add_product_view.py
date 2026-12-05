@@ -14,6 +14,7 @@ class AddProductView(QMainWindow):
         set_title_bar_color(self, 0xDC9570)  # 7095DC
         center_on_cursor_screen(self)
         self.reset = False
+        self.reload = False
         self.PRODUCT_REQUIRED_FIELDS = ['category','barcode','item_num','brand_name','product_name','discount','taxable']
         self.YARN_EACH_REQUIRED_FIELDS = ['category','brand_name','sold_by','discount','taxable','yarn_size','fiber_type','color_num','color','unit','weight_per_unit']
         self.YARN_WEIGHT_REQUIRED_FIELDS = ['category','brand_name','sold_by','discount','taxable','yarn_size','fiber_type','color_num','color']
@@ -251,7 +252,7 @@ class AddProductView(QMainWindow):
         # executes when text changes in a dropdown widget
     def on_change(self, selected_text, widget_name):
         # print(selected_text, widget_name)
-        if self.reset:
+        if self.reset or self.reload:
             return
         if 'dropdown' in widget_name:
             list_name = widget_name.rsplit('_',1)[0].lower()            # extract fieldname from widget name
@@ -262,10 +263,12 @@ class AddProductView(QMainWindow):
             list_name = selected_text.split()[-1].lower()           # extract field name from selected text
             new_item = self.show_input_box(f"Add new {list_name}")  # ask user for the name of the new dropdown item
             if new_item != "":
+                self.reload = True
                 result = dropdown_menus.add_to_dropdown(list_name, new_item)       # add new item to dropdown list
                 if result:      # True if successful, False if new_item already exists or add if unsuccessful
                     self.reload_dropdown(list_name, new_item)       # reload widget dropdown items
                     QMessageBox.information(self, "Success", f"{new_item} added to dropdown")
+                    self.reload = False
                 else:
                     dropdown_name = list_name + '_dropdown'         # create widget name from list_name
                     getattr(self, dropdown_name).setPlaceholderText("")     # dropdown initially is empty
@@ -483,6 +486,8 @@ class AddProductView(QMainWindow):
                 print("Close product form!")
                 self.request_close.emit()
         else:
+            self.message_label.setText("Product must be unique! Correct entries or Reset to start over")
+            self.message_label.setVisible(True)
             self.raise_()
             self.activateWindow()
             print("correct product")

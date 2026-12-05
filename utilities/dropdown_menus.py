@@ -26,14 +26,21 @@ def add_to_dropdown(field_name,new_item):
             list_indexes.append(line[1])    # append item index
             items.append(line)              # append [item_name, index]
         # check new_item is unique - yes: continue and return true, no: return error (false)
+    index_length = len(list_indexes[0])
     if new_item not in list_items:
             # create index for new item
         items_length = len(items)
         new_idx = items_length + 1
         if new_idx < 10:
-            new_index = f"00{str(new_idx)}"
+            if index_length == 2:
+                new_index = f"0{str(new_idx)}"
+            else:
+                new_index = f"00{str(new_idx)}"
         elif new_idx < 100:
-            new_index = f"0{str(new_idx)}"
+            if index_length == 3:
+                new_index = f"0{str(new_idx)}"
+            else:
+                new_index = f"{str(new_idx)}"
         else:
             new_index = f"{str(new_idx)}"
         new_item = [new_item, new_index]        # append [new_item, new_index] is all items list and sort

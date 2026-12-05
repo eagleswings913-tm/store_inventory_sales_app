@@ -4,6 +4,16 @@ from PySide6.QtWidgets import QMainWindow, QLabel, QLineEdit, QWidget, QVBoxLayo
 
 from utilities.window_functions import set_title_bar_color,center_on_cursor_screen
 
+def information_message_box(message_type, message_title):
+    button = QMessageBox.information(
+        None,
+        message_type,
+        message_title,
+        buttons=QMessageBox.StandardButton.Ok,
+        defaultButton=QMessageBox.StandardButton.Ok,
+    )
+    return button
+
 class ViewProduct(QMainWindow):
     form_submitted = Signal(dict)
     request_close = Signal()
