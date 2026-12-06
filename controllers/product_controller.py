@@ -1,7 +1,7 @@
 
-from PySide6.QtWidgets import QMessageBox
-
 from models.product import Product
+from utilities.barcode_methods import generate_barcode_image, write_values_excel
+from openpyxl.drawing.image import Image as XLImage
 from views.add_product_view import AddProductView
 from views.product_views import information_message_box
 
@@ -78,6 +78,11 @@ def process_add_product(data):
         new_product = Product(data)
         new_product.save()
         # save to barcode reference excel workbook
+        excel_barcode, print_barcode  = generate_barcode_image(new_product.barcode)
+        print(excel_barcode)
+        print(print_barcode)
+        img = XLImage(excel_barcode)
+        write_values_excel(img, data['brand_name'], data['color'], data['yarn_size'], data['type'], data['fiber_type'])
         secondary_window.continue_add(True)
     else:
         # else show message and return to product form window
