@@ -251,14 +251,12 @@ class AddProductView(QMainWindow):
 
         # executes when text changes in a dropdown widget
     def on_change(self, selected_text, widget_name):
-        # print(selected_text, widget_name)
         if self.reset or self.reload:
             return
         if 'dropdown' in widget_name:
             list_name = widget_name.rsplit('_',1)[0].lower()            # extract fieldname from widget name
         else:
             list_name = widget_name
-        # print(f"list name = {list_name}")
         if "Add new" in selected_text:                              # add new item to dropdown list
             list_name = selected_text.split()[-1].lower()           # extract field name from selected text
             new_item = self.show_input_box(f"Add new {list_name}")  # ask user for the name of the new dropdown item
@@ -267,18 +265,23 @@ class AddProductView(QMainWindow):
                 result = dropdown_menus.add_to_dropdown(list_name, new_item)       # add new item to dropdown list
                 if result:      # True if successful, False if new_item already exists or add if unsuccessful
                     self.reload_dropdown(list_name, new_item)       # reload widget dropdown items
-                    QMessageBox.information(self, "Success", f"{new_item} added to dropdown")
+                    self.information_box("Success",f"{new_item} added to dropdown")
                     self.reload = False
                 else:
                     dropdown_name = list_name + '_dropdown'         # create widget name from list_name
                     getattr(self, dropdown_name).setPlaceholderText("")     # dropdown initially is empty
                     getattr(self, dropdown_name).setCurrentIndex(-1)
-                    QMessageBox.warning(self, "Warning", f"{new_item} was not added to dropdown.\n{new_item} already exists in dropdown list.")
+                    self.warning_box(f"{new_item} was not added to dropdown.\n{new_item} already exists in dropdown list.")
+                    self.reload = False
+                    return
             else:       # no new item inputed, reset widget dropdown
+                self.reload = True
                 dropdown_name = list_name + '_dropdown'
                 getattr(self, dropdown_name).setPlaceholderText("")
                 getattr(self, dropdown_name).setCurrentIndex(-1)
-                QMessageBox.warning(self, "Warning", f"No new {list_name} was added.\n{list_name} was blank!")
+                self.warning_box(f"No new {list_name} was added.\n{list_name} was blank!")
+                self.reload = False
+                return
         elif selected_text != "":               # other actions
             if list_name in ['brand_name','category','color','fiber_type','product_name','unit','yarn_size']:
                 index = dropdown_menus.retrieve_index_of_choice(list_name, selected_text)      # return index for item if one of these widgets
@@ -360,8 +363,14 @@ class AddProductView(QMainWindow):
         else:
             return False
 
+    def warning_box(self,message_text):
+        QMessageBox.warning(self, "Warning",
+                            message_text)
+
+    def information_box(self,title, message_text):
+        QMessageBox.warning(self, title, message_text)
+
     def is_empty(self, field_name, field_value):
-        # print(f"category = {self.category_dropdown.currentText()} | sold by = {self.sold_by_dropdown.currentText()} | field_name = {field_name} | field_value = {field_value}")
         if self.category_dropdown.currentText() != 'yarn' and field_name in self.PRODUCT_REQUIRED_FIELDS:
             if field_name == 'barcode' or field_name == 'item_num':
                 if self.barcode.text() == "" and self.item_num.text() == "":
@@ -399,19 +408,15 @@ class AddProductView(QMainWindow):
             if item is not None:
                 widget = item.widget()
                 if widget is not None:
-                    # print(widget.objectName())
                     widget_name = widget.objectName()
-                    # print(f"widget = {widget_name}")
                     if isinstance(widget, QComboBox):
                         widget_value = getattr(self, widget_name).currentText()
                         field_name = widget_name.rsplit('_',1)[0].lower()
-                        # print(f"widget = {widget_name} | field name = {field_name} | widget_value = {widget_value}")
                         if not self.is_empty(field_name,widget_value):
                             return False
                     elif isinstance(widget, QLineEdit):
                         widget_value = getattr(self, widget_name).text()
                         field_name = widget_name
-                        # print(f"widget = {widget_name} | field name = {field_name} | widget_value = {widget_value}")
                         if not self.is_empty(field_name,widget_value):
                             return False
         return True
@@ -424,73 +429,37 @@ class AddProductView(QMainWindow):
                 if item is not None:
                     widget = item.widget()
                     if widget is not None:
-                        # print(widget.objectName())
                         widget_name = widget.objectName()
-                        # print(f"widget = {widget_name}")
                         if isinstance(widget, QComboBox):
                             widget_value = getattr(self, widget_name).currentText()
                             field_name = widget_name.rsplit('_', 1)[0].lower()
                             form_values[field_name] = widget_value
-                            # print(f"widget = {field_name} | widget_value = {widget_value}")
                         elif isinstance(widget, QLineEdit):
                             widget_value = getattr(self, widget_name).text()
                             form_values[widget_name] = widget_value
-                            # print(f"widget = {widget_name} | widget_value = {widget_value}")
-            # category = self.category_dropdown.currentText()
-            # category_index = self.category_index.text()
-            # barcode = self.barcode.text()
-            # item_num = self.item_num.text()
-            # brand_name = self.brand_name_dropdown.currentText()
-            # brand_name_index = self.brand_name_index.text()
-            # product_name = self.product_name_dropdown.currentText()
-            # product_name_index = self.product_name_index.text()
-            # discount = self.discount_dropdown.currentText()
-            # taxable = self.taxable_dropdown.currentText()
-            # sold_by = self.sold_by_dropdown.currentText()
-            # unit = self.unit_dropdown.currentText()
-            # unit_index = self.unit_index.text()
-            # weight_per_unit = self.weight_per_unit.text()
-            # yarn_line = self.yarn_line.text()
-            # yarn_size = self.yarn_size_dropdown.currentText()
-            # yarn_size_index = self.yarn_size_index.text()
-            # type = self.type.text()
-            # fiber_type = self.fiber_type_dropdown.currentText()
-            # fiber_type_index = self.fiber_type_index.text()
-            # color_num = self.color_num.text()
-            # color = self.color_dropdown.currentText()
-            # color_index = self.color_index.text()
 
             if form_values['category'] == 'yarn':
                 if form_values['barcode'] == '':
                     form_values['barcode'] = f"{form_values['brand_name_index']}{form_values['yarn_size_index']}{form_values['fiber_type_index']}{form_values['color_num']}"
-                    # print(form_values['barcode'])
                 form_values['product_id'] = f"{form_values['brand_name']} {form_values['yarn_size']} {form_values['type']} {form_values['fiber_type']} {form_values['color']}"
-                # print(form_values['product_id'])
             else:
                 if form_values['barcode'] == '':
                     form_values['barcode'] = f"{form_values['brand_name_index']}{form_values['item_num']}{form_values['product_name_index']}"
-                    # print(form_values['barcode'])
                 form_values['product_id'] = f"{form_values['brand_name']} {form_values['item_num']} {form_values['product_name']}"
-                # print(form_values['product_id'])
 
             self.form_submitted.emit(form_values)
-
-            # Process the form data
-            # QMessageBox.information(self, "Submitted", f"Category {category} with Index {category_index}\nbarcode {barcode}\nitem number {item_num}\nbrand name {brand_name} with index {brand_name_index}\nProduct name {product_name} with index {product_name_index}\nDiscount {discount}\nTaxable {taxable}\nSold By {sold_by}\nUnit {unit} with index {unit_index}\nweight per unit {weight_per_unit}\nyarn line {yarn_line}\nyarn size {yarn_size} with index {yarn_size_index}\ntype {type}\nfiber type {fiber_type} with index {fiber_type_index}\ncolor number {color_num}\nColor {color} with index {color_index}")
 
     def continue_add(self, flag):
         if flag:
             if self.question_box("Do you want to add another product?"):
                 self.handle_reset()
             else:
-                print("Close product form!")
                 self.request_close.emit()
         else:
             self.message_label.setText("Product must be unique! Correct entries or Reset to start over")
             self.message_label.setVisible(True)
             self.raise_()
             self.activateWindow()
-            print("correct product")
 
     def handle_reset(self):
         self.reset = True
@@ -499,7 +468,6 @@ class AddProductView(QMainWindow):
             if item is not None:
                 widget = item.widget()
                 if widget is not None:
-                    # print(widget.objectName())
                     widget_name = widget.objectName()
                     if isinstance(widget, QComboBox):
                         getattr(self, widget_name).setPlaceholderText("")  # dropdown initially is empty
@@ -515,8 +483,9 @@ class AddProductView(QMainWindow):
         self.message_label.setVisible(False)
         self.reset = False
         QTimer.singleShot(0, self.adjustSize)
-        QMessageBox.information(self, "Reset", f"Reset the form")
+        self.information_box("Reset", "Reset the form")
 
     def handle_cancel(self):
-        QMessageBox.information(self, "Cancel", f"Canceled, Return to main window")
+        self.information_box("Cancel", "Canceled, Return to main window")
+        self.message_label.setVisible(False)
         self.request_close.emit()

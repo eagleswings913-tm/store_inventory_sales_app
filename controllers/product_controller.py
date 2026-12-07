@@ -79,8 +79,6 @@ def process_add_product(data):
         new_product.save()
         # save to barcode reference excel workbook
         excel_barcode, print_barcode  = generate_barcode_image(new_product.barcode)
-        print(excel_barcode)
-        print(print_barcode)
         img = XLImage(excel_barcode)
         write_values_excel(img, data['brand_name'], data['color'], data['yarn_size'], data['type'], data['fiber_type'])
         secondary_window.continue_add(True)
