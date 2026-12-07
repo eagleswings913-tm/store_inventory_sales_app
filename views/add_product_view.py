@@ -368,7 +368,7 @@ class AddProductView(QMainWindow):
                             message_text)
 
     def information_box(self,title, message_text):
-        QMessageBox.warning(self, title, message_text)
+        QMessageBox.information(self, title, message_text)
 
     def is_empty(self, field_name, field_value):
         if self.category_dropdown.currentText() != 'yarn' and field_name in self.PRODUCT_REQUIRED_FIELDS:

@@ -3,11 +3,12 @@ from models.product import Product
 from utilities.barcode_methods import generate_barcode_image, write_values_excel
 from openpyxl.drawing.image import Image as XLImage
 from views.add_product_view import AddProductView
+from views.inventory_view import InventoryView
 from views.product_views import information_message_box
 
 # window_types = {"add": [AddProductView, process_add_product],
 #                      "view": [ViewProduct, process_view_product], }
-secondary_window: AddProductView
+secondary_window: AddProductView | InventoryView
 
 def open_window(window_function :str):
     pass
@@ -42,7 +43,12 @@ def delete_product():
     print("Delete product...")
 
 def add_inventory():
-    print("Add inventory...")
+    # self.open_window("add")
+    global secondary_window
+    secondary_window = InventoryView()
+    secondary_window.form_submitted.connect(process_add_inventory)
+    secondary_window.request_close.connect(close_window)
+    secondary_window.show()
 
 def edit_inventory():
     print("Edit inventory...")
@@ -68,6 +74,14 @@ def delete_sale():
 def reports():
     print("View Reports")
 
+def get_product(unique_id):
+    product = Product.find_product(unique_id)
+    if product is not None:
+        return product
+    else:
+        print("Product not found")
+        return None
+
 def process_add_product(data):
     global secondary_window
     # check if product already exists in the database table
@@ -89,6 +103,9 @@ def process_add_product(data):
         message_title = f"Product '{duplicate_product}' with barcode {data["barcode"]} already exists"
         information_message_box(message_type, message_title)
         secondary_window.continue_add(False)
+
+def process_add_inventory(data):
+    print(f"Add inventory...   {data}")
 
 def process_view_product():
     print("View Product...")

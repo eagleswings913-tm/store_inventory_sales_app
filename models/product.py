@@ -105,6 +105,18 @@ class Product:
             return results
 
     @classmethod
+    def find_product(cls, barcode, db_path: str = "aplacetoweave.db") -> dict:
+        with sqlite3.connect(cls.DB_PATH) as conn:
+            conn.row_factory = sqlite3.Row
+            cursor = conn.cursor()
+            query = "SELECT * FROM products WHERE barcode LIKE ?"
+            cursor.execute(query, (f"%{barcode}%",))
+            row = cursor.fetchone()
+            if row is None:
+                return None
+            return dict(row)
+
+    @classmethod
     def get_by_id(cls, product_id: int, db_path: str = "aplacetoweave.db"):
         """Read a single product by ID."""
         with sqlite3.connect(cls.DB_PATH) as conn:
