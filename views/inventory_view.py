@@ -1,7 +1,7 @@
-from PySide6.QtCore import Signal, QTimer, Qt, QDate
+from PySide6.QtCore import Signal, QTimer, Qt, QDate, QEvent
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QComboBox, QLabel, QInputDialog, QMessageBox, \
-    QLineEdit, QPushButton, QFormLayout, QMainWindow, QHBoxLayout, QDateEdit, QSizePolicy
+    QLineEdit, QPushButton, QFormLayout, QMainWindow, QHBoxLayout, QDateEdit, QSizePolicy, QApplication
 
 from utilities.window_functions import set_title_bar_color,center_on_cursor_screen
 
@@ -12,6 +12,8 @@ class InventoryView(QMainWindow):
         super().__init__()
         set_title_bar_color(self, 0xDC9570)  # 7095DC
         center_on_cursor_screen(self)
+        self.is_validating = False
+        self.inventory_fields = ['invoice_date', 'invoice_id', 'supplier', 'barcode', 'product_description', 'quantity', 'wholesale_price', 'retail_price', 'dye_lot', 'cone_number', 'weight_of_cone', 'tare']
         # self.reset = False
         # self.reload = False
         # self.PRODUCT_REQUIRED_FIELDS = ['category','barcode','item_num','brand_name','product_name','discount','taxable']
@@ -36,7 +38,7 @@ class InventoryView(QMainWindow):
         self.message.setText("Message Goes Here")
         self.message.setReadOnly(True)
         self.form_layout.addRow(self.message)
-        self.message.setVisible(False)
+        self.form_layout.setRowVisible(self.message, False)
 
         # Date
         self.invoice_date_label = QLabel("<b>Invoice Date</b>")
@@ -46,25 +48,31 @@ class InventoryView(QMainWindow):
         self.invoice_date.setDisplayFormat("MM-dd-yyyy")
         self.invoice_date.setObjectName("invoice_date")
         self.form_layout.addRow(self.invoice_date_label, self.invoice_date)
+        # self.invoice_date.installEventFilter(self)
 
         # Invoice ID
         self.invoice_id_label = QLabel("<b>Invoice ID</b>")
         self.invoice_id = QLineEdit()
         self.invoice_id.setObjectName("invoice_id")
         self.form_layout.addRow(self.invoice_id_label, self.invoice_id)
+        self.invoice_id.installEventFilter(self)
+        self.invoice_id.returnPressed.connect(lambda w=self.invoice_id: self.on_change(w.text(), "invoice_id"))
 
         # Supplier
         self.supplier_label = QLabel("<b>Supplier</b>")
         self.supplier = QLineEdit()
         self.supplier.setObjectName("supplier")
         self.form_layout.addRow(self.supplier_label, self.supplier)
+        self.supplier.installEventFilter(self)
+        self.supplier.editingFinished.connect(lambda w=self.supplier: self.on_change(w.text(), "supplier"))
 
         # Barcode
         self.barcode_label = QLabel("<b>Barcode</b>")
         self.barcode = QLineEdit()
         self.barcode.setObjectName("barcode")
         self.form_layout.addRow(self.barcode_label, self.barcode)
-        self.barcode.returnPressed.connect(lambda w=self.barcode: self.on_change(w.text(),"barcode"))
+        self.barcode.installEventFilter(self)
+        self.barcode.editingFinished.connect(lambda w=self.barcode: self.on_change(w.text(),"barcode"))
 
         # Product Description
         self.product_description_label = QLabel("<b>Product Description</b>")
@@ -73,6 +81,8 @@ class InventoryView(QMainWindow):
         self.product_description.setSizePolicy(QSizePolicy.Policy.Minimum, QSizePolicy.Policy.Preferred)
         self.form_layout.addRow(self.product_description_label, self.product_description)
         self.form_layout.setRowVisible(self.product_description, False)
+        self.product_description.installEventFilter(self)
+        self.product_description.editingFinished.connect(lambda w=self.product_description: self.on_change(w.text(), "product_description"))
 
         # Quantity
         self.quantity_label = QLabel("<b>Quantity</b>")
@@ -80,6 +90,8 @@ class InventoryView(QMainWindow):
         self.quantity.setObjectName("quantity")
         self.form_layout.addRow(self.quantity_label, self.quantity)
         self.form_layout.setRowVisible(self.quantity, False)
+        self.quantity.installEventFilter(self)
+        self.quantity.editingFinished.connect(lambda w=self.quantity: self.on_change(w.text(), "quantity"))
 
         # Wholesale Price
         self.wholesale_price_label = QLabel("<b>Wholesale Price</b>")
@@ -87,6 +99,8 @@ class InventoryView(QMainWindow):
         self.wholesale_price.setObjectName("wholesale_price")
         self.form_layout.addRow(self.wholesale_price_label, self.wholesale_price)
         self.form_layout.setRowVisible(self.wholesale_price, False)
+        self.wholesale_price.installEventFilter(self)
+        self.wholesale_price.editingFinished.connect(lambda w=self.wholesale_price: self.on_change(w.text(), "wholesale_price"))
 
         # Retail Price
         self.retail_price_label = QLabel("<b>Retail Price</b>")
@@ -94,6 +108,8 @@ class InventoryView(QMainWindow):
         self.retail_price.setObjectName("retail_price")
         self.form_layout.addRow(self.retail_price_label, self.retail_price)
         self.form_layout.setRowVisible(self.retail_price, False)
+        self.retail_price.installEventFilter(self)
+        self.retail_price.editingFinished.connect(lambda w=self.retail_price: self.on_change(w.text(), "retail_price"))
 
         #  Dye Lot
         self.dye_lot_label = QLabel("<b>Dye Lot</b>")
@@ -101,13 +117,16 @@ class InventoryView(QMainWindow):
         self.dye_lot.setObjectName("dye_lot")
         self.form_layout.addRow(self.dye_lot_label, self.dye_lot)
         self.form_layout.setRowVisible(self.dye_lot, False)
+        self.dye_lot.installEventFilter(self)
+        self.dye_lot.editingFinished.connect(lambda w=self.dye_lot: self.on_change(w.text(), "dye_lot"))
 
         # Cone Number
         self.cone_number_label = QLabel("<b>Cone Number</b>")
         self.cone_number = QLineEdit()
         self.cone_number.setObjectName("cone_number")
         self.form_layout.addRow(self.cone_number_label, self.cone_number)
-        self.cone_number.returnPressed.connect(lambda w=self.cone_number: self.on_change(w.text(), "cone_number"))
+        self.cone_number.installEventFilter(self)
+        self.cone_number.editingFinished.connect(lambda w=self.cone_number: self.on_change(w.text(), "cone_number"))
         self.form_layout.setRowVisible(self.cone_number, False)
 
         # Weight of Cone
@@ -116,6 +135,8 @@ class InventoryView(QMainWindow):
         self.weight_cone_unit.setObjectName("weight_cone_unit")
         self.form_layout.addRow(self.weight_cone_label, self.weight_cone_unit)
         self.form_layout.setRowVisible(self.weight_cone_unit, False)
+        self.weight_cone_unit.installEventFilter(self)
+        self.weight_cone_unit.editingFinished.connect(lambda w=self.weight_cone_unit: self.on_change(w.text(), "weight_cone_unit"))
 
         # Tare
         self.tare_label = QLabel("<b>Tare</b>")
@@ -123,6 +144,8 @@ class InventoryView(QMainWindow):
         self.tare.setObjectName("tare")
         self.form_layout.addRow(self.tare_label, self.tare)
         self.form_layout.setRowVisible(self.tare, False)
+        self.tare.installEventFilter(self)
+        self.tare.editingFinished.connect(lambda w=self.tare: self.on_change(w.text(), "tare"))
 
         # Barcode By Weight
         self.barcode_by_weight_label = QLabel("<b>Barcode By Weight</b>")
@@ -141,10 +164,13 @@ class InventoryView(QMainWindow):
 
         button_layout = QHBoxLayout()
         self.submit_button = QPushButton("Submit")
+        self.submit_button.setObjectName("submit_button")
         self.submit_button.clicked.connect(self.handle_submit)
         self.reset_button = QPushButton("Reset")
+        self.reset_button.setObjectName("reset_button")
         self.reset_button.clicked.connect(self.handle_reset)
         self.cancel_button = QPushButton("Cancel")
+        self.cancel_button.setObjectName("cancel_button")
         self.cancel_button.clicked.connect(self.handle_cancel)
 
         button_layout.addWidget(self.submit_button)
@@ -172,33 +198,103 @@ class InventoryView(QMainWindow):
     def information_box(self,title, message_text):
         QMessageBox.information(self, title, message_text)
 
+    def eventFilter(self, obj, event) -> bool:
+        if (event.type() == QEvent.Type.FocusOut) and isinstance(obj, QLineEdit) and not self.is_validating:
+            focus_widget = self.focusWidget()
+            print(f"focus_widget: {focus_widget}")
+            print(f"focus_widget name: {focus_widget.objectName()}")
+            if focus_widget and focus_widget.objectName() in ('reset_button', 'cancel_button', 'submit_button'):
+                return super().eventFilter(obj, event)
+            widget_name = obj.objectName()
+            widget_text = obj.text()
+            if not self.on_change(widget_text, widget_name):
+                self.is_validating = True
+                def return_focus():
+                    obj.setFocus()
+                    obj.selectAll()
+                    self.is_validating = False
+                QTimer.singleShot(0, return_focus)
+                return True
+        # if isinstance(obj, QLineEdit) and event.type() ==QEvent.Type.FocusOut:
+        #     next_widget = QApplication.focusWidget()
+        #     if next_widget in (self.reset_button, self.cancel_button, self.submit_button):
+        #         return super().eventFilter(obj, event)
+        #     if event.type() == QEvent.Type.FocusOut:
+        #         widget_name = obj.objectName()
+        #         widget_text = obj.text()
+        #         # print(f"obj: {obj}, event: {event}")
+        #         if widget_name in self.inventory_fields:
+        #             # widget = getattr(self,widget_name)
+        #             # print(f"widget: {widget}")
+        #             # print(f"widget name - {obj.objectName()}, field text - '{obj.text()}'")
+        #             self.on_change(widget_text, widget_name)
+        return super().eventFilter(obj, event)
+
+
     def on_change(self, selected_text, widget_name):
+        # print(f"in on_change - widget name: {widget_name}")
+        self.form_layout.setRowVisible(self.message, False)
         if widget_name == "barcode":
-            self.information_box("Information", f"Barcode: {selected_text} entered in widget: {widget_name}")
-            from controllers.product_controller import get_product
-            product = get_product(selected_text)
-            if product is not None:
-                # print(product)
-                self.product_description.setText(product.get("product_id"))
-                text_width = self.product_description.fontMetrics().horizontalAdvance(self.product_description.text()) + 20
-                self.product_description.setMinimumWidth(text_width)
-                self.form_layout.setRowVisible(self.product_description, True)
-                self.form_layout.setRowVisible(self.quantity, True)
-                self.form_layout.setRowVisible(self.wholesale_price, True)
-                self.form_layout.setRowVisible(self.retail_price, True)
-                if product.get("category") == "yarn":
-                    self.form_layout.setRowVisible(self.dye_lot, True)
-                    if product.get("sold_by") == "Weight":
-                        self.form_layout.setRowVisible(self.cone_number, True)
-                        self.form_layout.setRowVisible(self.weight_cone_unit, True)
-                        self.form_layout.setRowVisible(self.tare, True)
-                        self.form_layout.setRowVisible(self.barcode_by_weight, True)
+            if selected_text == "":
+                self.message.setText(f"{widget_name} is REQUIRED!")
+                text_width = self.message.fontMetrics().horizontalAdvance(self.message.text()) + 20
+                self.message.setMinimumWidth(text_width)
+                self.form_layout.setRowVisible(self.message, True)
+                # widget = getattr(self, widget_name)
+                # # print(f"widget to get focus - {widget}")
+                # QTimer.singleShot(0, widget.setFocus)
+                return False
             else:
-                self.information_box("Error", "Product not found")
+                self.information_box("Information", f"Barcode: {selected_text} entered in widget: {widget_name}")
+                from controllers.product_controller import get_product
+                product = get_product(selected_text)
+                if product is not None:
+                    # print(product)
+                    self.product_description.setText(product.get("product_id"))
+                    text_width = self.product_description.fontMetrics().horizontalAdvance(self.product_description.text()) + 20
+                    self.product_description.setMinimumWidth(text_width)
+                    self.form_layout.setRowVisible(self.product_description, True)
+                    self.form_layout.setRowVisible(self.quantity, True)
+                    self.form_layout.setRowVisible(self.wholesale_price, True)
+                    self.form_layout.setRowVisible(self.retail_price, True)
+                    if product.get("category") == "yarn":
+                        self.form_layout.setRowVisible(self.dye_lot, True)
+                        if product.get("sold_by") == "Weight":
+                            self.form_layout.setRowVisible(self.cone_number, True)
+                            self.form_layout.setRowVisible(self.weight_cone_unit, True)
+                            self.form_layout.setRowVisible(self.tare, True)
+                            self.form_layout.setRowVisible(self.barcode_by_weight, True)
+                else:
+                    self.information_box("Error", "Product not found")
+                return True
         elif widget_name == "cone_number":
-            barcode = self.barcode.text()
-            new_barcode = barcode + "-" + selected_text
-            self.barcode_by_weight.setText(new_barcode)
+            if selected_text == "":
+                self.message.setText(f"{widget_name} is REQUIRED!")
+                text_width = self.message.fontMetrics().horizontalAdvance(self.message.text()) + 20
+                self.message.setMinimumWidth(text_width)
+                self.form_layout.setRowVisible(self.message, True)
+                # widget = getattr(self, widget_name)
+                # print(f"widget to get focus - {widget}")
+                # QTimer.singleShot(0, widget.setFocus)
+                return False
+            else:
+                barcode = self.barcode.text()
+                new_barcode = barcode + "-" + selected_text
+                self.barcode_by_weight.setText(new_barcode)
+                return True
+        else:
+            if selected_text == "":
+                self.message.setText(f"{widget_name} is REQUIRED!")
+                text_width = self.message.fontMetrics().horizontalAdvance(self.message.text()) + 20
+                self.message.setMinimumWidth(text_width)
+                self.form_layout.setRowVisible(self.message, True)
+                # widget = getattr(self, widget_name)
+                # print(f"widget to get focus - {widget}")
+                # QTimer.singleShot(0, widget.setFocus)
+                return False
+            else:
+                return True
+
 
     def handle_submit(self):
         form_values = {}
@@ -245,12 +341,12 @@ class InventoryView(QMainWindow):
                             getattr(self, widget_name).setVisible(False)
                 else:
                     pass
-        self.message.setVisible(False)
+        self.form_layout.setRowVisible(self.message, False)
         self.reset = False
         QTimer.singleShot(0, self.adjustSize)
         self.information_box("Reset", "Reset the form")
 
     def handle_cancel(self):
         self.information_box("Cancel", "Canceled, Return to main window")
-        self.message.setVisible(False)
+        self.form_layout.setRowVisible(self.message, False)
         self.request_close.emit()
