@@ -94,7 +94,7 @@ def process_add_product(data):
         # save to barcode reference excel workbook
         excel_barcode, print_barcode  = generate_barcode_image(new_product.barcode)
         img = XLImage(excel_barcode)
-        write_values_excel(img, data['brand_name'], data['color'], data['yarn_size'], data['type'], data['fiber_type'])
+        write_values_excel(img, data['category'], data['brand_name'], data['color'], data['yarn_size'], data['type'], data['fiber_type'],data['product_name'],data['item_num'])
         secondary_window.continue_add(True)
     else:
         # else show message and return to product form window

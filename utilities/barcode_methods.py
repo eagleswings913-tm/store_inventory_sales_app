@@ -5,10 +5,12 @@ import win32ui
 import barcode
 from openpyxl import load_workbook
 from openpyxl.drawing.image import Image as XLImage
-from openpyxl.styles import Alignment
+from openpyxl.styles import Alignment, Font
 from barcode.writer import ImageWriter
 from PIL import Image, ImageWin, ImageDraw, ImageFont
 from utilities.printer_ready import check_brother_status
+
+font_style = Font(name="Aptos SemiBold", size=14)
 
 # PRINTER_NAME = "Brother PT-D410"
 current_directory = Path(__file__).resolve().parent
@@ -68,21 +70,49 @@ def get_first_empty_row(sheet):
             return row_idx
     return sheet.max_row + 1
 
-def write_values_excel(img1,brand_name1,yarn_color1,yarn_size1,yarn_type1,fiber_type1):
+def write_values_excel(img1,category1, brand_name1,yarn_color1,yarn_size1,yarn_type1,fiber_type1,product_name1,item_number1):
     wb = load_workbook(filename=excel_path)
-    sheet = wb["barcodes"]
-    first_empty_row = get_first_empty_row(sheet)
-    print(first_empty_row)
-    sheet.column_dimensions["A"].width = (img1.width / 7) + 2
-    sheet.row_dimensions[first_empty_row].height = (img1.height * 0.75) + 5
-    barcode_cell = "A" + str(first_empty_row)
-    img1.anchor = barcode_cell
-    sheet.append({"B": brand_name1, "C": yarn_color1, "D": yarn_size1, "E": yarn_type1, "F": fiber_type1})
-    range_address = f"A1:F{str(first_empty_row)}"
-    for row in sheet[range_address]:
-        for cell in row:
-            cell.alignment = Alignment(horizontal='center', vertical='center')
-    sheet.add_image(img1)
+    if category1 == 'yarn':
+        sheet = wb["yarn"]
+        sheet.column_dimensions["A"].width = 46.43
+        sheet.column_dimensions["B"].width = 26
+        sheet.column_dimensions["C"].width = 26
+        sheet.column_dimensions["D"].width = 15
+        sheet.column_dimensions["E"].width = 26
+        sheet.column_dimensions["F"].width = 26
+        first_empty_row = get_first_empty_row(sheet)
+        print(first_empty_row)
+        sheet.column_dimensions["A"].width = (img1.width / 7) + 2
+        sheet.row_dimensions[first_empty_row].height = (img1.height * 0.75) + 5
+        barcode_cell = "A" + str(first_empty_row)
+        img1.anchor = barcode_cell
+        sheet.append({"B": brand_name1, "C": yarn_color1, "D": yarn_size1, "E": yarn_type1, "F": fiber_type1})
+        range_address = f"A1:F{str(first_empty_row)}"
+        for row in sheet[range_address]:
+            for cell in row:
+                cell.alignment = Alignment(horizontal='center', vertical='center',wrap_text=True)
+                cell.font = font_style
+        sheet.add_image(img1)
+    else:
+        sheet = wb["products"]
+        sheet.column_dimensions["A"].width = 46.43
+        sheet.column_dimensions["B"].width = 30
+        sheet.column_dimensions["C"].width = 30
+        sheet.column_dimensions["D"].width = 30
+        sheet.column_dimensions["E"].width = 30
+        first_empty_row = get_first_empty_row(sheet)
+        print(first_empty_row)
+        sheet.column_dimensions["A"].width = (img1.width / 7) + 2
+        sheet.row_dimensions[first_empty_row].height = (img1.height * 0.75) + 5
+        barcode_cell = "A" + str(first_empty_row)
+        img1.anchor = barcode_cell
+        sheet.append({"B": brand_name1, "C": product_name1, "D": item_number1, "E": category1})
+        range_address = f"A1:E{str(first_empty_row)}"
+        for row in sheet[range_address]:
+            for cell in row:
+                cell.alignment = Alignment(horizontal='center', vertical='center')
+                cell.font = font_style
+        sheet.add_image(img1)
     wb.save(excel_path)
     wb.close()
 

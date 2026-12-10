@@ -13,6 +13,7 @@ class InventoryView(QMainWindow):
         set_title_bar_color(self, 0xDC9570)  # 7095DC
         center_on_cursor_screen(self)
         self.is_validating = False
+        self.cone_counter = 0
         self.inventory_fields = ['invoice_date', 'invoice_id', 'supplier', 'barcode', 'product_description', 'quantity', 'wholesale_price', 'retail_price', 'dye_lot', 'cone_number', 'weight_of_cone', 'tare']
         # self.reset = False
         # self.reload = False
@@ -201,8 +202,8 @@ class InventoryView(QMainWindow):
     def eventFilter(self, obj, event) -> bool:
         if (event.type() == QEvent.Type.FocusOut) and isinstance(obj, QLineEdit) and not self.is_validating:
             focus_widget = self.focusWidget()
-            print(f"focus_widget: {focus_widget}")
-            print(f"focus_widget name: {focus_widget.objectName()}")
+            # print(f"focus_widget: {focus_widget}")
+            # print(f"focus_widget name: {focus_widget.objectName()}")
             if focus_widget and focus_widget.objectName() in ('reset_button', 'cancel_button', 'submit_button'):
                 return super().eventFilter(obj, event)
             widget_name = obj.objectName()
@@ -245,7 +246,7 @@ class InventoryView(QMainWindow):
                 # QTimer.singleShot(0, widget.setFocus)
                 return False
             else:
-                self.information_box("Information", f"Barcode: {selected_text} entered in widget: {widget_name}")
+                # self.information_box("Information", f"Barcode: {selected_text} entered in widget: {widget_name}")
                 from controllers.product_controller import get_product
                 product = get_product(selected_text)
                 if product is not None:
@@ -264,6 +265,7 @@ class InventoryView(QMainWindow):
                             self.form_layout.setRowVisible(self.weight_cone_unit, True)
                             self.form_layout.setRowVisible(self.tare, True)
                             self.form_layout.setRowVisible(self.barcode_by_weight, True)
+                    self.quantity.setFocus()
                 else:
                     self.information_box("Error", "Product not found")
                 return True
@@ -278,10 +280,31 @@ class InventoryView(QMainWindow):
                 # QTimer.singleShot(0, widget.setFocus)
                 return False
             else:
-                barcode = self.barcode.text()
-                new_barcode = barcode + "-" + selected_text
-                self.barcode_by_weight.setText(new_barcode)
-                return True
+                # if not an integer between 1 - 99, error
+                try:
+                    cone_num = int(selected_text)
+                    total_cones = self.quantity.text()
+                    if 1 <= cone_num <= int(total_cones):
+                        if cone_num < 10:
+                            cone_number_str = "0" + str(cone_num)
+                        else:
+                            cone_number_str = str(cone_num)
+                        barcode = self.barcode.text()
+                        new_barcode = barcode + "-" + cone_number_str
+                        self.barcode_by_weight.setText(new_barcode)
+                        return True
+                    else:
+                        self.message.setText(f"{widget_name} must be between 1 and {total_cones}!")
+                        text_width = self.message.fontMetrics().horizontalAdvance(self.message.text()) + 20
+                        self.message.setMinimumWidth(text_width)
+                        self.form_layout.setRowVisible(self.message, True)
+                        return False
+                except ValueError:
+                    self.message.setText(f"{widget_name} must be an integer!")
+                    text_width = self.message.fontMetrics().horizontalAdvance(self.message.text()) + 20
+                    self.message.setMinimumWidth(text_width)
+                    self.form_layout.setRowVisible(self.message, True)
+                    return False
         else:
             if selected_text == "":
                 self.message.setText(f"{widget_name} is REQUIRED!")
@@ -292,8 +315,92 @@ class InventoryView(QMainWindow):
                 # print(f"widget to get focus - {widget}")
                 # QTimer.singleShot(0, widget.setFocus)
                 return False
-            else:
-                return True
+            elif widget_name == "quantity":
+                try:
+                    quantity = int(selected_text)
+                    if 1 <= quantity <= 1000:
+                        return True
+                    else:
+                        self.message.setText(f"{widget_name} must be between 1 and 1000!")
+                        text_width = self.message.fontMetrics().horizontalAdvance(self.message.text()) + 20
+                        self.message.setMinimumWidth(text_width)
+                        self.form_layout.setRowVisible(self.message, True)
+                        return False
+                except ValueError:
+                    self.message.setText(f"{widget_name} must be an integer!")
+                    text_width = self.message.fontMetrics().horizontalAdvance(self.message.text()) + 20
+                    self.message.setMinimumWidth(text_width)
+                    self.form_layout.setRowVisible(self.message, True)
+                    return False
+            elif widget_name == "wholesale_price":
+                try:
+                    wholesale_price_tag = float(selected_text)
+                    if 1 <= wholesale_price_tag <= 1000:
+                        return True
+                    else:
+                        self.message.setText(f"{widget_name} must be between 1 and 1000!")
+                        text_width = self.message.fontMetrics().horizontalAdvance(self.message.text()) + 20
+                        self.message.setMinimumWidth(text_width)
+                        self.form_layout.setRowVisible(self.message, True)
+                        return False
+                except ValueError:
+                    self.message.setText(f"{widget_name} must be a decimal number!")
+                    text_width = self.message.fontMetrics().horizontalAdvance(self.message.text()) + 20
+                    self.message.setMinimumWidth(text_width)
+                    self.form_layout.setRowVisible(self.message, True)
+                    return False
+            elif widget_name == "retail_price":
+                try:
+                    retail_price_tag = float(selected_text)
+                    if 1 <= retail_price_tag <= 1000:
+                        return True
+                    else:
+                        self.message.setText(f"{widget_name} must be between 1 and 1000!")
+                        text_width = self.message.fontMetrics().horizontalAdvance(self.message.text()) + 20
+                        self.message.setMinimumWidth(text_width)
+                        self.form_layout.setRowVisible(self.message, True)
+                        return False
+                except ValueError:
+                    self.message.setText(f"{widget_name} must be a decimal number!")
+                    text_width = self.message.fontMetrics().horizontalAdvance(self.message.text()) + 20
+                    self.message.setMinimumWidth(text_width)
+                    self.form_layout.setRowVisible(self.message, True)
+                    return False
+            elif widget_name == "weight_cone_unit":
+                try:
+                    cone_weight = float(selected_text)
+                    if 0 < cone_weight <= 5:
+                        return True
+                    else:
+                        self.message.setText(f"{widget_name} must be between 1 and 5 lbs!")
+                        text_width = self.message.fontMetrics().horizontalAdvance(self.message.text()) + 20
+                        self.message.setMinimumWidth(text_width)
+                        self.form_layout.setRowVisible(self.message, True)
+                        return False
+                except ValueError:
+                    self.message.setText(f"{widget_name} must be a decimal number!")
+                    text_width = self.message.fontMetrics().horizontalAdvance(self.message.text()) + 20
+                    self.message.setMinimumWidth(text_width)
+                    self.form_layout.setRowVisible(self.message, True)
+                    return False
+            elif widget_name == "tare":
+                try:
+                    tare_weight = float(selected_text)
+                    if 0 <= tare_weight <= 1:
+                        return True
+                    else:
+                        self.message.setText(f"{widget_name} must be between 0 and 1 lbs!")
+                        text_width = self.message.fontMetrics().horizontalAdvance(self.message.text()) + 20
+                        self.message.setMinimumWidth(text_width)
+                        self.form_layout.setRowVisible(self.message, True)
+                        return False
+                except ValueError:
+                    self.message.setText(f"{widget_name} must be a decimal number!")
+                    text_width = self.message.fontMetrics().horizontalAdvance(self.message.text()) + 20
+                    self.message.setMinimumWidth(text_width)
+                    self.form_layout.setRowVisible(self.message, True)
+                    return False
+            return True
 
 
     def handle_submit(self):
