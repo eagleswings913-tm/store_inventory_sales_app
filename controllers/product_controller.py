@@ -106,6 +106,7 @@ def process_add_product(data):
 
 def process_add_inventory(data):
     print(f"Add inventory...   {data}")
+    secondary_window.continue_add(True)
 
 def process_view_product():
     print("View Product...")

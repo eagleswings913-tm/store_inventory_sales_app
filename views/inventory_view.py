@@ -1,7 +1,7 @@
 from PySide6.QtCore import Signal, QTimer, Qt, QDate, QEvent
 from PySide6.QtGui import QFont
-from PySide6.QtWidgets import QWidget, QVBoxLayout, QComboBox, QLabel, QInputDialog, QMessageBox, \
-    QLineEdit, QPushButton, QFormLayout, QMainWindow, QHBoxLayout, QDateEdit, QSizePolicy, QApplication
+from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel, QInputDialog, QMessageBox, \
+    QLineEdit, QPushButton, QFormLayout, QMainWindow, QHBoxLayout, QDateEdit, QSizePolicy
 
 from utilities.window_functions import set_title_bar_color,center_on_cursor_screen
 
@@ -14,6 +14,8 @@ class InventoryView(QMainWindow):
         center_on_cursor_screen(self)
         self.is_validating = False
         self.cone_counter = 0
+        self.add_cones = False
+        self.same_invoice = False
         self.inventory_fields = ['invoice_date', 'invoice_id', 'supplier', 'barcode', 'product_description', 'quantity', 'wholesale_price', 'retail_price', 'dye_lot', 'cone_number', 'weight_of_cone', 'tare']
         # self.reset = False
         # self.reload = False
@@ -262,6 +264,9 @@ class InventoryView(QMainWindow):
                         self.form_layout.setRowVisible(self.dye_lot, True)
                         if product.get("sold_by") == "Weight":
                             self.form_layout.setRowVisible(self.cone_number, True)
+                            self.cone_number.setText('1')
+                            self.cone_counter = 1
+                            self.add_cones = True
                             self.form_layout.setRowVisible(self.weight_cone_unit, True)
                             self.form_layout.setRowVisible(self.tare, True)
                             self.form_layout.setRowVisible(self.barcode_by_weight, True)
@@ -402,6 +407,29 @@ class InventoryView(QMainWindow):
                     return False
             return True
 
+    def continue_add(self, flag):
+        if flag:
+            total_cones = int(self.quantity.text())
+            if self.cone_counter < total_cones and self.add_cones:
+                new_cone_num = self.cone_counter + 1
+                self.cone_number.setText(str(new_cone_num))
+                self.weight_cone_unit.setText("")
+                self.barcode_by_weight.setText("")
+                self.on_change(self.cone_number.text(), "cone_number")
+                self.weight_cone_unit.setFocus()
+                self.cone_counter += 1
+            else:
+                self.cone_counter = 0
+                self.add_cones = False
+                if self.question_box("Do you want to add another product?"):
+                    if self.question_box("Is this product on the same invoice?"):
+                        self.same_invoice = True
+                        self.handle_reset(self.same_invoice)
+                    #     reset all fields except invoice number and supplier
+                    else:
+                        self.handle_reset(self.same_invoice)
+                else:
+                    self.request_close.emit()
 
     def handle_submit(self):
         form_values = {}
@@ -415,9 +443,9 @@ class InventoryView(QMainWindow):
                     widget_name = widget.objectName()
                     if isinstance(widget, QDateEdit):
                         qdate = self.invoice_date.date()
-                        py_date = qdate.toPython()
+                        # py_date = qdate.toPython()
                         iso_string = qdate.toString(Qt.DateFormat.ISODate)
-                        custom_string = qdate.toString("MM/dd/yyyy")
+                        # custom_string = qdate.toString("MM/dd/yyyy")
                         form_values[widget_name] = iso_string
                     elif isinstance(widget, QLineEdit):
                         if widget_name != "message":
@@ -430,7 +458,10 @@ class InventoryView(QMainWindow):
 
         self.form_submitted.emit(form_values)
 
-    def handle_reset(self):
+    def handle_reset(self,continue_invoice):
+        if self.add_cones:
+            self.information_box("Information", "Finish entering cones!")
+            return
         self.reset = True
         for i in range(self.form_layout.count()):
             item = self.form_layout.itemAt(i)
@@ -441,19 +472,29 @@ class InventoryView(QMainWindow):
                 elif isinstance(widget, QLineEdit):
                     if widget is not None:
                         widget_name = widget.objectName()
-                        getattr(self, widget_name).setText("")
-                        if widget_name not in ["invoice_id", "supplier", "barcode"]:
-                            target_widget = getattr(self, widget_name)
-                            self.form_layout.setRowVisible(target_widget, False)
-                            getattr(self, widget_name).setVisible(False)
+                        if widget_name in ["invoice_id", "supplier"] and continue_invoice:
+                            pass
+                        else:
+                            getattr(self, widget_name).setText("")
+                            if widget_name not in ["invoice_id", "supplier", "barcode"]:
+                                target_widget = getattr(self, widget_name)
+                                self.form_layout.setRowVisible(target_widget, False)
+                                getattr(self, widget_name).setVisible(False)
                 else:
                     pass
+        if continue_invoice:
+            self.barcode.setFocus()
+        self.continue_invoice = False
         self.form_layout.setRowVisible(self.message, False)
         self.reset = False
         QTimer.singleShot(0, self.adjustSize)
         self.information_box("Reset", "Reset the form")
 
     def handle_cancel(self):
+        if self.add_cones:
+            self.information_box("Information", "Finish entering cones!")
+            return
         self.information_box("Cancel", "Canceled, Return to main window")
         self.form_layout.setRowVisible(self.message, False)
+        self.cone_counter = 0
         self.request_close.emit()
